@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Départ maison</title>
+<style>
+:root{
+  --bg:#f6f4ef; --card:#ffffff; --ink:#1f2421; --muted:#6b726d; --line:#e3dfd6;
+  --accent:#2f6b4f; --accent-soft:#e3efe8; --warn:#b54a2a; --warn-soft:#fbe9e3;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#151816; --card:#1e2220; --ink:#ecefea; --muted:#9aa39d; --line:#2e3431;
+    --accent:#6fbf96; --accent-soft:#213229; --warn:#f08a68; --warn-soft:#3a241d;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#151816; --card:#1e2220; --ink:#ecefea; --muted:#9aa39d; --line:#2e3431;
+  --accent:#6fbf96; --accent-soft:#213229; --warn:#f08a68; --warn-soft:#3a241d;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  -webkit-tap-highlight-color:transparent}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 120px}
+h1{font-size:24px;margin:8px 0 4px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+label.field{display:block;font-size:14px;color:var(--muted);margin-bottom:10px}
+label.field input{display:block;width:100%;margin-top:4px;font:inherit;color:var(--ink);
+  background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.progress{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 12px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar>div{height:100%;background:var(--accent);width:0;transition:width .25s}
+.count{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-top:6px}
+section{margin-bottom:14px}
+.room{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;
+  font:600 18px/1.2 inherit;font-family:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.room .badge{font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+.room.done .badge{color:var(--accent)}
+.items{margin-top:8px}
+.item{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer}
+.item input{appearance:none;-webkit-appearance:none;flex:none;width:28px;height:28px;margin:0;
+  border:2px solid var(--muted);border-radius:8px;display:grid;place-content:center;background:var(--card)}
+.item input:checked{background:var(--accent);border-color:var(--accent)}
+.item input:checked::after{content:"";width:8px;height:14px;border:solid #fff;border-width:0 3px 3px 0;
+  transform:rotate(45deg) translate(-1px,-2px)}
+.item.checked{background:var(--accent-soft);border-color:transparent}
+.item.checked .txt{color:var(--muted)}
+.item.important{border-color:var(--warn)}
+.item.important:not(.checked){background:var(--warn-soft)}
+.txt{min-width:0;flex:1}
+.see{margin-top:8px;font:600 14px inherit;font-family:inherit;color:var(--accent);background:transparent;border:1px solid var(--accent);border-radius:999px;padding:6px 12px;cursor:pointer}
+.ref{margin:10px 0 0}
+.ref img{display:block;width:100%;max-width:360px;border-radius:10px;border:1px solid var(--line)}
+.ref figcaption{font-size:14px;color:var(--ink);margin-top:6px}
+.tag{display:inline-block;font-size:13px;font-weight:600;margin-top:4px;color:var(--warn)}
+.photo{display:inline-block;font-size:13px;margin-top:4px;color:var(--accent);font-weight:600}
+.actions{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.actions .in{max-width:640px;margin:0 auto;display:flex;gap:10px}
+button.main{flex:1;font:600 17px inherit;font-family:inherit;padding:14px;border:0;border-radius:12px;
+  background:var(--accent);color:#fff;cursor:pointer}
+button.ghost{font:600 15px inherit;font-family:inherit;padding:14px;border:1px solid var(--line);
+  border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Départ de la maison</h1>
+  <p class="sub">Faites le tour dans l'ordre et cochez chaque case. Vos cases restent cochées si vous fermez la page.</p>
+
+  <div class="card">
+    <label class="field">Date du départ<input type="date" id="date"></label>
+    <label class="field" style="margin-bottom:0">Votre prénom<input type="text" id="name" placeholder="Ex. : Marie" autocomplete="given-name"></label>
+  </div>
+
+  <div class="progress">
+    <div class="bar"><div id="bar"></div></div>
+    <div class="count"><span id="count"></span><span id="left"></span></div>
+  </div>
+
+  <div id="list"></div>
+</div>
+
+<div class="actions"><div class="in">
+  <button class="ghost" id="reset">Recommencer</button>
+  <button class="main" id="send">Envoyer le bilan</button>
+</div></div>
+
+<script>
+// Numéro qui reçoit le bilan
+const PHONE = "+33630832502";
+
+const ROOMS = [
+  {name:"1. Salon-cuisine", items:[
+    {t:"Frigo vidé de tout ce qui peut périmer ou pourrir (dans le doute, on jette)", photo:true},
+    {t:"Congélateurs bien fermés"},
+    {t:"Toute la nourriture rangée en boîte fermée (gâteaux, sachets, chocolats, céréales…)"},
+    {t:"Aucun déchet alimentaire qui traîne (plan de travail, placards, sol)"},
+    {t:"Table débarrassée et essuyée : aucune miette, aucun déchet alimentaire"},
+    {t:"Aucune vaisselle sale dans l'évier"},
+    {t:"Aucune vaisselle sale dans le lave-vaisselle"},
+    {t:"Poubelle ordures ménagères vidée et sortie"},
+    {t:"Poubelle recyclage vidée et sortie"},
+    {t:"Seau déchets alimentaires descendu aux poules ou aux cochons, puis rincé", photo:true},
+    {t:"Chauffage principal (canapé) descendu sur 18 °C, comme sur la photo", img:"salon-entree.jpg"},
+    {t:"Deuxième chauffage (TV) : éteint, et il reste éteint"},
+    {t:"Volets fermés (canapé + TV) : vérifier clips et pattes bien verrouillés"},
+    {t:"Pièges à rats en place (sous le canapé, à côté de la box internet)"}
+  ]},
+  {name:"2. Salle de bain", items:[
+    {t:"Machine à laver vide et ouverte : aucun drap ni linge mouillé dedans"},
+    {t:"Aucun linge humide ou sale qui traîne (serviettes, tapis…)"},
+    {t:"Volets entrouverts"},
+    {t:"Chauffage réglé comme sur la photo", img:"sdb-petite-chambre.jpg"},
+    {t:"Piège à rats en place"}
+  ]},
+  {name:"3. Grande chambre", items:[
+    {t:"Thermostat près de la tête de lit réglé comme sur la photo", img:"grande-chambre.jpg"},
+    {t:"Volets fermés : vérifier clips et pattes bien verrouillés"},
+    {t:"Éteindre multiprise réveil"},
+    {t:"Éteindre multiprise TV"},
+    {t:"Pièges à rats en place (sous le lit, derrière les tables de nuit)"},
+    {t:"Draps : idéalement lavés, secs et remis ; sinon, surtout aucun drap humide"}
+  ]},
+  {name:"4. Petite chambre", items:[
+    {t:"Chauffage sous la fenêtre réglé comme sur la photo", img:"sdb-petite-chambre.jpg"},
+    {t:"Volets fermés : vérifier clips et pattes bien verrouillés"},
+    {t:"Pièges à rats en place (sous le lit, derrière les tables de nuit)"},
+    {t:"Draps : idéalement lavés, secs et remis ; sinon, surtout aucun drap humide"}
+  ]},
+  {name:"5. Toute la maison", items:[
+    {t:"Toutes les fenêtres fermées et verrouillées"},
+    {t:"Maison propre"},
+    {t:"Toutes les portes intérieures laissées ouvertes (température homogène)"}
+  ]},
+  {name:"6. Entrée – en dernier", items:[
+    {t:"Chauffage de l'entrée réglé sur 18 °C, comme sur la photo", img:"salon-entree.jpg"},
+    {t:"Cumulus coupé au tableau électrique", photo:true, important:true, img:"tableau-electrique.jpg", cap:"Disjoncteur « Cumulus » : rangée du bas, 4e en partant de la gauche, en position OFF."},
+    {t:"Porte d'entrée fermée par le verrou du haut à double tour"}
+  ]}
+];
+
+const KEY = "checklist-depart-maison-v1";
+let state = load();
+
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.checked) return s; }catch(e){}
+  return {date:today(), name:"", checked:{}, open:{}};
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function today(){ const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
+function id(r,i){ return r+"-"+i; }
+
+const list = document.getElementById("list");
+const openImg = {};
+
+function render(){
+  list.textContent = "";
+  let total=0, done=0;
+  ROOMS.forEach((room,r)=>{
+    const sec = document.createElement("section");
+    const roomDone = room.items.filter((_,i)=>state.checked[id(r,i)]).length;
+    total += room.items.length; done += roomDone;
+    const complete = roomDone===room.items.length;
+    const isOpen = state.open[r] ?? !complete;
+
+    const head = document.createElement("button");
+    head.className = "room" + (complete?" done":"");
+    const title = document.createElement("span"); title.textContent = room.name;
+    const badge = document.createElement("span"); badge.className="badge";
+    badge.textContent = complete ? "✓ Terminé" : roomDone+" / "+room.items.length;
+    head.append(title,badge);
+    head.onclick = ()=>{ state.open[r] = !isOpen; save(); render(); };
+    sec.append(head);
+
+    if(isOpen){
+      const box = document.createElement("div"); box.className="items";
+      room.items.forEach((it,i)=>{
+        const k = id(r,i), on = !!state.checked[k];
+        const lab = document.createElement("label");
+        lab.className = "item"+(on?" checked":"")+(it.important?" important":"");
+        const cb = document.createElement("input"); cb.type="checkbox"; cb.checked=on;
+        cb.onchange = ()=>{ if(cb.checked) state.checked[k]=true; else delete state.checked[k]; save(); render(); };
+        const txt = document.createElement("div"); txt.className="txt";
+        const p = document.createElement("div"); p.textContent = it.t; txt.append(p);
+        if(it.important){ const s=document.createElement("div"); s.className="tag"; s.textContent="⚠️ Très important"; txt.append(s); }
+        if(it.photo){ const s=document.createElement("div"); s.className="photo"; s.textContent="📷 Prendre une photo"; txt.append(s); }
+        if(it.img){
+          const b=document.createElement("button"); b.type="button"; b.className="see";
+          const shown=!!openImg[k];
+          b.textContent = shown ? "Masquer la photo" : "Voir la photo";
+          b.onclick=(e)=>{ e.preventDefault(); e.stopPropagation(); openImg[k]=!shown; render(); };
+          txt.append(b);
+          if(shown){
+            const fig=document.createElement("figure"); fig.className="ref";
+            fig.onclick=(e)=>{ e.preventDefault(); e.stopPropagation(); };
+            const im=document.createElement("img"); im.src=it.img; im.alt="Réglage attendu au départ"; im.loading="lazy";
+            fig.append(im);
+            if(it.cap){ const c=document.createElement("figcaption"); c.textContent=it.cap; fig.append(c); }
+            txt.append(fig);
+          }
+        }
+        lab.append(cb,txt); box.append(lab);
+      });
+      sec.append(box);
+    }
+    list.append(sec);
+  });
+  document.getElementById("bar").style.width = (total?done/total*100:0)+"%";
+  document.getElementById("count").textContent = done+" / "+total+" cases cochées";
+  document.getElementById("left").textContent = done===total ? "Tout est fait 👍" : (total-done)+" restantes";
+}
+
+const dateEl = document.getElementById("date"), nameEl = document.getElementById("name");
+dateEl.value = state.date || today(); nameEl.value = state.name || "";
+dateEl.onchange = ()=>{ state.date = dateEl.value; save(); };
+nameEl.oninput = ()=>{ state.name = nameEl.value; save(); };
+
+document.getElementById("reset").onclick = ()=>{
+  if(confirm("Tout décocher pour un nouveau départ ?")){
+    state = {date:today(), name:state.name, checked:{}, open:{}};
+    save(); dateEl.value = state.date; render(); window.scrollTo(0,0);
+  }
+};
+
+document.getElementById("send").onclick = ()=>{
+  const d = state.date ? state.date.split("-").reverse().join("/") : "?";
+  let missing = [], total=0, done=0;
+  ROOMS.forEach((room,r)=>room.items.forEach((it,i)=>{
+    total++; if(state.checked[id(r,i)]) done++; else missing.push("- "+room.name.replace(/^\d+\.\s*/,"")+" : "+it.t);
+  }));
+  let msg = "Départ maison du "+d+(state.name?" – "+state.name:"")+"\n"+done+"/"+total+" cases cochées.";
+  msg += missing.length ? "\nNon fait :\n"+missing.join("\n") : "\nTout est fait ✓";
+  msg += "\nPhotos jointes : frigo, poubelles, cumulus.";
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  location.href = "sms:"+PHONE+(ios?"&":"?")+"body="+encodeURIComponent(msg);
+};
+
+render();
+</script>
+</body>
+</html>
