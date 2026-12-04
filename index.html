@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Départ maison</title>
+<link rel="icon" type="image/jpeg" href="icon.jpg">
+<link rel="apple-touch-icon" href="icon.jpg">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2f6b4f">
 <style>
 :root{
   --bg:#f6f4ef; --card:#ffffff; --ink:#1f2421; --muted:#6b726d; --line:#e3dfd6;
@@ -24,6 +28,7 @@ body{margin:0;background:var(--bg);color:var(--ink);
   font:17px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   -webkit-tap-highlight-color:transparent}
 .wrap{max-width:640px;margin:0 auto;padding:16px 16px 120px}
+.logo{display:block;width:120px;height:120px;margin:4px auto 8px;border-radius:24px;border:1px solid var(--line)}
 h1{font-size:24px;margin:8px 0 4px}
 .sub{color:var(--muted);margin:0 0 16px;font-size:15px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
@@ -70,6 +75,7 @@ button.ghost{font-family:inherit;font-size:15px;font-weight:600;padding:14px;bor
 </head>
 <body>
 <div class="wrap">
+  <img class="logo" src="icon.jpg" alt="Scata d'Ampugnani" width="120" height="120">
   <h1>Départ de la maison</h1>
   <p class="sub">Faites le tour dans l'ordre et cochez chaque case. Vos cases restent cochées si vous fermez la page.</p>
 
