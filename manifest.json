@@ -1,1 +1,1 @@
-{"name": "Départ maison", "short_name": "Départ maison", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#2f6b4f", "icons": [{"src": "icon.jpg", "sizes": "256x256", "type": "image/jpeg"}]}
+{"name": "Checklist Départ Scata", "short_name": "Checklist Départ Scata", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#2f6b4f", "icons": [{"src": "icon.jpg", "sizes": "256x256", "type": "image/jpeg"}]}
